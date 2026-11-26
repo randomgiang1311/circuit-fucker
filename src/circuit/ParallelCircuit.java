@@ -1,0 +1,63 @@
+package circuit;
+import components.*;
+import source.*;
+import complex_num.*;
+
+public class ParallelCircuit extends Circuit implements CalculateCurrInt, CalculateEquResistance, CalculateVolt {
+	public ParallelCircuit(double voltage) {
+		super(voltage);
+	}
+	public ParallelCircuit(double voltage,double frequency) {
+		super(voltage,frequency);
+	}
+	
+	@Override
+	public void Volt() {
+		double volt = this.source.getVoltage();
+		if ((this.source) instanceof SourceDC) {
+			for (int i=0;i<this.ComponentCount;i++) {
+				this.components[i].setVoltage(new Complex(volt,0));
+			}
+		}
+		else if ((this.source) instanceof SourceAC) {
+			// work in progress;
+		}
+	}
+	
+	public Complex EquResistance() {
+		Complex sum = new Complex(0,0);
+		Complex temp, one = new Complex(1,0);
+		for (int i=0;i<this.ComponentCount;i++) {
+			temp = this.components[i].getResistance();
+			temp = one.divideComplex(temp);
+			sum = sum.addComplex(temp);
+		}
+		return one.divideComplex(sum);
+	}
+	
+	public void CurrInt() {
+		Complex volt = new Complex(this.source.getVoltage(),0);
+		Complex temp;
+		for (int i=0;i<this.ComponentCount;i++) {
+			temp = this.components[i].getResistance();
+			if ((this.source) instanceof SourceDC && this.components[i] instanceof Capacitor) {
+				this.components[i].setCurr_intensity(new Complex(0,0));
+				continue;
+			}
+			temp = volt.divideComplex(temp);
+			this.components[i].setCurr_intensity(temp);
+		}
+	}
+	
+	public void show() {
+		super.show();
+		this.EquResistance().prints();
+	}
+	
+	public void Calculate() {
+		this.Volt();
+		this.EquResistance();
+		this.CurrInt();
+	}
+	
+}
