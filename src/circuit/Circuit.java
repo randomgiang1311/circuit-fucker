@@ -12,6 +12,8 @@ public abstract class Circuit {
 	protected int inductor_num = 0;
 	protected int resistor_num = 0;
 	protected Source source;
+	
+	protected boolean overload = false;
 	protected boolean toggle = false;
 	
 	public Circuit(double voltage) {
@@ -24,43 +26,58 @@ public abstract class Circuit {
 	
 	
 	public void addCapacitor(double c) {
-		Capacitor k = new Capacitor(c);
-		k.setName("C"+Integer.toString(capacitor_num+1));
-		if (this.source instanceof SourceDC) {
-			k.setResistance(new Complex(Double.POSITIVE_INFINITY,0));
+		if (this.ComponentCount >= 5) {
+			this.overload = true;
 		}
-		else if (this.source instanceof SourceAC) {
-	        double f = ((SourceAC) this.source).getFrequency();
-	        double x = 1.0 / (2 * Math.PI * f * c);
-	        k.setResistance(new Complex(0, -x));
+		else {
+			Capacitor k = new Capacitor(c);
+			k.setName("C"+Integer.toString(capacitor_num+1));
+			if (this.source instanceof SourceDC) {
+				k.setResistance(new Complex(Double.POSITIVE_INFINITY,0));
+			}
+			else if (this.source instanceof SourceAC) {
+		        double f = ((SourceAC) this.source).getFrequency();
+		        double x = 1.0 / (2 * Math.PI * f * c);
+		        k.setResistance(new Complex(0, -x));
+			}
+			this.components[ComponentCount] = k;
+			capacitor_num++;
+			ComponentCount++;
 		}
-		this.components[ComponentCount] = k;
-		capacitor_num++;
-		ComponentCount++;
 	}
 
 	public void addInductor(double l) {
-		Inductor k = new Inductor(l);
-		k.setName("L"+Integer.toString(inductor_num+1));
-		if (this.source instanceof SourceDC) {
-			k.setResistance(new Complex(0,0));
+		if (this.ComponentCount >= 5) {
+			this.overload = true;
 		}
-		else if (this.source instanceof SourceAC) {
-	        double f = ((SourceAC) this.source).getFrequency();
-	        double x = 2 * Math.PI * f * l;
-	        k.setResistance(new Complex(0, x));
+		else {
+			Inductor k = new Inductor(l);
+			k.setName("L"+Integer.toString(inductor_num+1));
+			if (this.source instanceof SourceDC) {
+				k.setResistance(new Complex(0,0));
+			}
+			else if (this.source instanceof SourceAC) {
+		        double f = ((SourceAC) this.source).getFrequency();
+		        double x = 2 * Math.PI * f * l;
+		        k.setResistance(new Complex(0, x));
+			}
+			this.components[ComponentCount] = k;
+			inductor_num++;
+			ComponentCount++;
 		}
-		this.components[ComponentCount] = k;
-		inductor_num++;
-		ComponentCount++;
 	}
 	
 	public void addResistor(double r) {
-		Resistor k =  new Resistor(r);
-		k.setName("R"+Integer.toString(resistor_num+1));
-		this.components[ComponentCount] = k;
-		resistor_num++;
-		ComponentCount++;
+		if (this.ComponentCount >= 5) {
+			this.overload = true;
+		}
+		else {
+			Resistor k =  new Resistor(r);
+			k.setName("R"+Integer.toString(resistor_num+1));
+			this.components[ComponentCount] = k;
+			resistor_num++;
+			ComponentCount++;
+		}
 	}
 	
 	public void deleteComponent(String name) {
@@ -81,6 +98,7 @@ public abstract class Circuit {
 	}
 	
 	public void fuck() {
+		if (this.overload) System.out.println("Overloaded");
 		if (toggle) {
 			System.out.println("Short circuited");
 			int n = this.EComponentCount;

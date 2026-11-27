@@ -20,6 +20,11 @@ public class Main {
 		x.fuck();
 		x.Calculate();
 		x.fuck();
+		x.addCapacitor(0.0001);
+		x.addCapacitor(0.0001);
+		x.addCapacitor(0.0001);
+		x.Calculate();
+		x.fuck();
 	}
 
 }
