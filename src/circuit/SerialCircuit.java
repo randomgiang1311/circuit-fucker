@@ -62,9 +62,13 @@ public class SerialCircuit extends Circuit implements CalculateCurrInt, Calculat
 		}
 	}
 	
-	public void show() {
-		super.show();
-		this.EquResistance().prints();
+	public void fuck() {
+		super.fuck();
+		if (!this.toggle) {
+			this.EquResistance().prints();
+			System.out.println();
+		}
+		else this.toggle = false;
 	}
 	
 	public void Calculate() {

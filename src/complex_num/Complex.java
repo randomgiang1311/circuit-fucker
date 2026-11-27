@@ -59,7 +59,7 @@ public class Complex {
 			}
 		} 
 		else {
-			System.out.print(this.img);
+			System.out.print(this.img + "i");
 		}
 	}
 }

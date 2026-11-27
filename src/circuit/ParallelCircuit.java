@@ -12,15 +12,11 @@ public class ParallelCircuit extends Circuit implements CalculateCurrInt, Calcul
 	}
 	
 	@Override
+	
 	public void Volt() {
 		double volt = this.source.getVoltage();
-		if ((this.source) instanceof SourceDC) {
-			for (int i=0;i<this.ComponentCount;i++) {
-				this.components[i].setVoltage(new Complex(volt,0));
-			}
-		}
-		else if ((this.source) instanceof SourceAC) {
-			// work in progress;
+		for (int i=0;i<this.ComponentCount;i++) {
+			this.components[i].setVoltage(new Complex(volt,0));
 		}
 	}
 	
@@ -30,6 +26,9 @@ public class ParallelCircuit extends Circuit implements CalculateCurrInt, Calcul
 		for (int i=0;i<this.ComponentCount;i++) {
 			temp = this.components[i].getResistance();
 			temp = one.divideComplex(temp);
+			if (Double.isNaN(temp.real)) {
+				continue;
+			}
 			sum = sum.addComplex(temp);
 		}
 		return one.divideComplex(sum);
@@ -40,6 +39,12 @@ public class ParallelCircuit extends Circuit implements CalculateCurrInt, Calcul
 		Complex temp;
 		for (int i=0;i<this.ComponentCount;i++) {
 			temp = this.components[i].getResistance();
+			if (temp.real == 0 && temp.img == 0) {
+				this.toggle = true;
+				this.ErrorComponents[this.EComponentCount] = this.components[i];
+				this.EComponentCount++;	
+			}
+			
 			if ((this.source) instanceof SourceDC && this.components[i] instanceof Capacitor) {
 				this.components[i].setCurr_intensity(new Complex(0,0));
 				continue;
@@ -49,9 +54,13 @@ public class ParallelCircuit extends Circuit implements CalculateCurrInt, Calcul
 		}
 	}
 	
-	public void show() {
-		super.show();
-		this.EquResistance().prints();
+	public void fuck() {
+		super.fuck();
+		if (!this.toggle) {
+			this.EquResistance().prints();
+			System.out.println();
+		}
+		else this.toggle = false;
 	}
 	
 	public void Calculate() {

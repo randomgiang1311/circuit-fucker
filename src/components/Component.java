@@ -2,10 +2,18 @@ package components;
 import complex_num.*;
 
 public abstract class Component {
+	protected String name;
 	protected Complex voltage;
 	protected Complex curr_intensity;
 	protected Complex resistance;
 	
+	
+	public String getName() {
+		return name;
+	}
+	public void setName(String name) {
+		this.name = name;
+	}
 	public Complex getVoltage() {
 		return voltage;
 	}
