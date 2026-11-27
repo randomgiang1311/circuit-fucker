@@ -8,9 +8,16 @@ public abstract class Circuit {
 	protected int ComponentCount = 0;
 	protected Component[] ErrorComponents = new Component[5];
 	protected int EComponentCount = 0;
+	
 	protected int capacitor_num = 0;
 	protected int inductor_num = 0;
 	protected int resistor_num = 0;
+	protected boolean overload = false;
+	
+	protected Complex[] U = new Complex[5];
+	protected Complex[] I = new Complex[5];
+	protected Complex[] R = new Complex[5];
+	
 	protected Source source;
 	protected boolean toggle = false;
 	
@@ -24,43 +31,59 @@ public abstract class Circuit {
 	
 	
 	public void addCapacitor(double c) {
-		Capacitor k = new Capacitor(c);
-		k.setName("C"+Integer.toString(capacitor_num+1));
-		if (this.source instanceof SourceDC) {
-			k.setResistance(new Complex(Double.POSITIVE_INFINITY,0));
+		if (this.ComponentCount >= 5) {
+			this.overload = true;
 		}
-		else if (this.source instanceof SourceAC) {
-	        double f = ((SourceAC) this.source).getFrequency();
-	        double x = 1.0 / (2 * Math.PI * f * c);
-	        k.setResistance(new Complex(0, -x));
+		else {
+			Capacitor k = new Capacitor(c);
+			k.setName("C"+Integer.toString(capacitor_num+1));
+			if (this.source instanceof SourceDC) {
+				R[ComponentCount] = new Complex(Double.POSITIVE_INFINITY,0);
+			}
+			else if (this.source instanceof SourceAC) {
+		        double f = ((SourceAC) this.source).getFrequency();
+		        double x = 1.0 / (2 * Math.PI * f * c);
+		        R[ComponentCount] = (new Complex(0, -x));
+			}
+			this.components[ComponentCount] = k;
+			capacitor_num++;
+			ComponentCount++;
 		}
-		this.components[ComponentCount] = k;
-		capacitor_num++;
-		ComponentCount++;
 	}
 
 	public void addInductor(double l) {
-		Inductor k = new Inductor(l);
-		k.setName("L"+Integer.toString(inductor_num+1));
-		if (this.source instanceof SourceDC) {
-			k.setResistance(new Complex(0,0));
+		if (this.ComponentCount >= 5) {
+			this.overload = true;
 		}
-		else if (this.source instanceof SourceAC) {
-	        double f = ((SourceAC) this.source).getFrequency();
-	        double x = 2 * Math.PI * f * l;
-	        k.setResistance(new Complex(0, x));
+		else {
+			Inductor k = new Inductor(l);
+			k.setName("L"+Integer.toString(inductor_num+1));
+			if (this.source instanceof SourceDC) {
+				R[ComponentCount] = new Complex(0,0);
+			}
+			else if (this.source instanceof SourceAC) {
+		        double f = ((SourceAC) this.source).getFrequency();
+		        double x = 2 * Math.PI * f * l;
+		        R[ComponentCount] = new Complex(0, x);
+			}
+			this.components[ComponentCount] = k;
+			inductor_num++;
+			ComponentCount++;
 		}
-		this.components[ComponentCount] = k;
-		inductor_num++;
-		ComponentCount++;
 	}
 	
 	public void addResistor(double r) {
-		Resistor k =  new Resistor(r);
-		k.setName("R"+Integer.toString(resistor_num+1));
-		this.components[ComponentCount] = k;
-		resistor_num++;
-		ComponentCount++;
+		if (this.ComponentCount >= 5) {
+			this.overload = true;
+		}
+		else {
+			Resistor k =  new Resistor(r);
+			k.setName("R"+Integer.toString(resistor_num+1));
+			this.components[ComponentCount] = k;
+			R[ComponentCount] = k.getResistance();
+			resistor_num++;
+			ComponentCount++;
+		}
 	}
 	
 	public void deleteComponent(String name) {
@@ -72,15 +95,22 @@ public abstract class Circuit {
 				if (k instanceof Inductor) inductor_num--;
 				for (int j=i+1;j<this.ComponentCount;j++) {
 					this.components[j-1] = this.components[j];
+					this.U[j-1] = this.U[j];
+					this.I[j-1] = this.I[j];
+					this.R[j-1] = this.R[j];
 				}
 				ComponentCount--;
 				this.components[ComponentCount] = null;
+				this.U[ComponentCount] = null;
+				this.I[ComponentCount] = null;
+				this.R[ComponentCount] = null;
 				break;
 			}
 		}
 	}
 	
 	public void fuck() {
+		if (this.overload) System.out.println("Overloaded");
 		if (toggle) {
 			System.out.println("Short circuited");
 			int n = this.EComponentCount;
@@ -92,17 +122,15 @@ public abstract class Circuit {
 			this.EComponentCount = 0;
 		}
 		else {
-			Component k;
 			Complex m;
 			for (int i=0;i<this.ComponentCount;i++) {
-				k = this.components[i];
-				m = k.getVoltage();
+				m = U[i];
 				m.prints();
 				System.out.print(" V   ");
-				m = k.getCurr_intensity();
+				m = I[i];
 				m.prints();
 				System.out.print(" A   ");
-				m = k.getResistance();
+				m = R[i];
 				m.prints();
 				System.out.print(" Ω   ");
 				System.out.println();

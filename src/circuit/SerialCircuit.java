@@ -19,20 +19,19 @@ public class SerialCircuit extends Circuit implements CalculateCurrInt, Calculat
 			for (int i=0;i<this.ComponentCount;i++) {
 				k = this.components[i];
 				if (k instanceof Capacitor) {
-					k.setVoltage(new Complex(this.source.getVoltage()/capacitor_num,0));
+					U[i] = new Complex(this.source.getVoltage()/capacitor_num,0);
 				}
 				else {
-					k.setVoltage(new Complex(0,0));
+					U[i] = new Complex(0,0);
 				}
 			}
 		}
 		else {
 			this.CurrInt();
 			for (int i=0;i<this.ComponentCount;i++) {
-				k = this.components[i];
-				m = k.getResistance();
-				n = k.getCurr_intensity();
-				k.setVoltage(m.multiplyComplex(n));
+				m = R[i];
+				n = I[i];
+				U[i] = (m.multiplyComplex(n));
 			}
 		}
 	}
@@ -41,7 +40,7 @@ public class SerialCircuit extends Circuit implements CalculateCurrInt, Calculat
 		Complex sum = new Complex(0,0);
 		Complex temp;
 		for (int i=0;i<this.ComponentCount;i++) {
-			temp = this.components[i].getResistance();
+			temp = R[i];
 			sum = sum.addComplex(temp);
 		}
 		return sum;
@@ -52,12 +51,12 @@ public class SerialCircuit extends Circuit implements CalculateCurrInt, Calculat
 		Complex temp = this.EquResistance();
 		if ((this.source) instanceof SourceDC && this.capacitor_num != 0) {
 			for (int i=0;i<this.ComponentCount;i++) {
-				this.components[i].setCurr_intensity(new Complex(0,0));
+				I[i] = new Complex(0,0);
 			}
 		}
 		else {
 			for (int i=0;i<this.ComponentCount;i++) {
-				this.components[i].setCurr_intensity(volt.divideComplex(temp));
+				I[i] = volt.divideComplex(temp);
 			}
 		}
 	}
