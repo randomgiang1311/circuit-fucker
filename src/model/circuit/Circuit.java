@@ -6,9 +6,11 @@ import model.source.*;
 
 public abstract class Circuit {
 
-    protected Component[] components = new Component[5];
+    private static final int MAX_COMPONENT = 5;
+
+    protected Component[] components = new Component[MAX_COMPONENT];
     protected int componentCount = 0;
-    protected Component[] errorComponents = new Component[5];
+    protected Component[] errorComponents = new Component[MAX_COMPONENT];
     protected int errorComponentCount = 0;
 
     protected int totalComponentCount = 0;
@@ -18,7 +20,7 @@ public abstract class Circuit {
     protected int resistor_num = 0;
     protected boolean overload = false;
 
-    protected ElementData[] data = new ElementData[5];
+    protected ElementData[] data = new ElementData[MAX_COMPONENT];
 
     protected Source source;
     protected boolean isShort = false;
@@ -31,12 +33,43 @@ public abstract class Circuit {
         this.source = new SourceAC(voltage, frequency);
     }
 
-    public boolean addCapacitor(double c){
-        if (this.componentCount >= 5) {
-            this.overload = true;
+    //used to transfer data when change circuit type
+    public Circuit(Circuit other) {
+        this.source = other.source;
+        this.componentCount = other.componentCount;
+        this.totalComponentCount = other.totalComponentCount;
+        this.errorComponentCount = other.errorComponentCount;
+        this.capacitor_num = other.capacitor_num;
+        this.inductor_num = other.inductor_num;
+        this.resistor_num = other.resistor_num;
+        this.overload = other.overload;
+        this.isShort = other.isShort;
+        for (int i = 0; i < this.componentCount; i++) {
+            this.components[i] = other.components[i];
+            this.data[i] = other.data[i];
+        }
+        for (int i = 0; i < this.errorComponentCount; i++) {
+            this.errorComponents[i] = other.errorComponents[i];
+        }
+    }
+
+    public void setSource(Source source) {
+        this.source = source;
+    }
+
+    public Source getSource(){
+        return source;
+    }
+
+    public boolean canAddElement(){
+        if(componentCount >= MAX_COMPONENT){
             return false;
         }
-        else {
+        return true;
+    }
+
+    public Component addCapacitor(double c){
+        if (canAddElement()) {
             Capacitor k = new Capacitor(c);
             k.setName("C"+Integer.toString(totalComponentCount+1));
             if(data[componentCount] == null) {
@@ -55,16 +88,13 @@ public abstract class Circuit {
             componentCount++;
             totalComponentCount++;
 
-            return true;
+            return k;
         }
+        return null;
     }
 
-    public boolean addInductor(double l) {
-        if (this.componentCount >= 5) {
-            this.overload = true;
-            return false;
-        }
-        else {
+    public Component addInductor(double l) {
+        if (canAddElement()) {
             Inductor k = new Inductor(l);
             k.setName("L"+Integer.toString(totalComponentCount+1));
             if(data[componentCount] == null) {
@@ -82,16 +112,13 @@ public abstract class Circuit {
             inductor_num++;
             componentCount++;
             totalComponentCount++;
-            return true;
+            return k;
         }
+        return null;
     }
 
-    public boolean addResistor(double r) {
-        if (this.componentCount >= 5) {
-            this.overload = true;
-            return false;
-        }
-        else {
+    public Component addResistor(double r) {
+        if (canAddElement()) {
             Resistor k =  new Resistor(r);
             k.setName("R"+Integer.toString(totalComponentCount+1));
             if(data[componentCount] == null) {
@@ -102,11 +129,12 @@ public abstract class Circuit {
             resistor_num++;
             componentCount++;
             totalComponentCount++;
-            return true;
+            return k;
         }
+        return null;
     }
 
-    public void deleteComponent(String name) {
+    public boolean deleteComponent(String name) {
         for (int i=0;i<this.componentCount;i++) {
             if (this.components[i].getName().equals(name)) {
                 Component k = this.components[i];
@@ -124,9 +152,42 @@ public abstract class Circuit {
                 }
                 this.components[componentCount] = null;
                 this.data[componentCount] = null;
-                break;
+                return true;
             }
         }
+        return false;
+    }
+
+    public boolean updateComponentValue(String name,double newValue){
+        for(int i = 0;i<this.componentCount;i++){
+            if(this.components[i].getName().equals(name)){
+                Component k = this.components[i];
+                if(k instanceof Capacitor){
+                    ((Capacitor) k).setCapacitance(newValue);
+                }
+                else if(k instanceof Resistor){
+                    ((Resistor) k).setResistance(newValue);
+                }
+                else if(k instanceof Inductor){
+                    ((Inductor) k).setInductance(newValue);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void clearComponent(){
+        for(int i = 0;i<this.componentCount;i++){
+            components[i] = null;
+            errorComponents[i] = null;
+            data[i] = null;
+        }
+        overload = false;
+        isShort = false;
+        errorComponentCount = 0;
+        componentCount=0;
+
     }
 
     public void display(){

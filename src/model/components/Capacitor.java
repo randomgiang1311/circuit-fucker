@@ -16,7 +16,7 @@ public class Capacitor extends Component {
     }
 
     public void setCapacitance(double capacitance) {
-        if(capacitance < 0){
+        if(capacitance <= 0){
             throw new IllegalArgumentException("Capacitance cannot be negative");
         }
         this.capacitance = capacitance;

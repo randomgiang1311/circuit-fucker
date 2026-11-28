@@ -16,6 +16,10 @@ public class SerialCircuit extends Circuit implements CalculateVolt, CalculateCu
         super(voltage,frequency);
     }
 
+    public SerialCircuit(Circuit other){
+        super(other);
+    }
+
     @Override
     public void Volt() {
         Complex m,n;

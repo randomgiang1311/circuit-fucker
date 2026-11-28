@@ -13,6 +13,10 @@ public class ParallelCircuit extends Circuit implements CalculateVolt, Calculate
         super(voltage,frequency);
     }
 
+    public ParallelCircuit(Circuit other){
+        super(other);
+    }
+
     @Override
     public void Volt() {
         double volt = this.source.getVoltage();
