@@ -20,7 +20,7 @@ public abstract class Circuit {
     protected int resistor_num = 0;
     protected boolean overload = false;
 
-    protected ElementData[] data = new ElementData[MAX_COMPONENT];
+    protected ComponentData[] data = new ComponentData[MAX_COMPONENT];
 
     protected Source source;
     protected boolean isShort = false;
@@ -61,7 +61,7 @@ public abstract class Circuit {
         return source;
     }
 
-    public boolean canAddElement(){
+    public boolean canAddComponent(){
         if(componentCount >= MAX_COMPONENT){
             return false;
         }
@@ -69,12 +69,14 @@ public abstract class Circuit {
     }
 
     public Component addCapacitor(double c){
-        if (canAddElement()) {
+        if (canAddComponent()) {
             Capacitor k = new Capacitor(c);
             k.setName("C"+Integer.toString(totalComponentCount+1));
+
             if(data[componentCount] == null) {
-                data[componentCount] = new ElementData(k.getName());
+                data[componentCount] = new ComponentData(k.getName());
             }
+
             if (this.source instanceof SourceDC) {
                 data[componentCount].setR(new Complex(Double.POSITIVE_INFINITY,0));
             }
@@ -94,11 +96,11 @@ public abstract class Circuit {
     }
 
     public Component addInductor(double l) {
-        if (canAddElement()) {
+        if (canAddComponent()) {
             Inductor k = new Inductor(l);
             k.setName("L"+Integer.toString(totalComponentCount+1));
             if(data[componentCount] == null) {
-                data[componentCount] = new ElementData(k.getName());
+                data[componentCount] = new ComponentData(k.getName());
             }
             if (this.source instanceof SourceDC) {
                 data[componentCount].setR(new Complex(0,0));
@@ -118,11 +120,11 @@ public abstract class Circuit {
     }
 
     public Component addResistor(double r) {
-        if (canAddElement()) {
+        if (canAddComponent()) {
             Resistor k =  new Resistor(r);
             k.setName("R"+Integer.toString(totalComponentCount+1));
             if(data[componentCount] == null) {
-                data[componentCount] = new ElementData(k.getName());
+                data[componentCount] = new ComponentData(k.getName());
             }
             this.components[componentCount] = k;
             data[componentCount].setR(new Complex(k.getResistance(), 0.0));
@@ -219,5 +221,36 @@ public abstract class Circuit {
         }
     }
 
-    public abstract void calculate();
+    protected String[] convert(Component[] component, int count){
+        String[] componentNames =  new String[count];
+        for(int i=0; i < count; i++){
+            componentNames[i] = component[i].getName();
+        }
+        return componentNames;
+    }
+
+    protected String[] convert(ComponentData[] data, int count, char type){
+        String[] value = new String[count];
+        switch (type){
+            case 'I':
+                for(int i=0; i < count; i++){
+                    value[i] = data[i].getI().toString();
+                }
+                return value;
+            case 'U':
+                for(int i=0; i < count; i++){
+                    value[i] = data[i].getU().toString();
+                }
+                return value;
+            case 'R':
+                for(int i=0; i < count; i++){
+                    value[i] = data[i].getR().toString();
+                }
+                return value;
+            default:
+                return null;
+        }
+    }
+
+    public abstract CalculationResult calculate();
 }

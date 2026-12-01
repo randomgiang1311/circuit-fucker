@@ -11,10 +11,7 @@ public class SourceAC extends Source {
 
     public SourceAC(double voltage, double frequency){
         super(voltage);
-        if(frequency <= 0){
-            throw new IllegalArgumentException("Frequency cannot be negative or 0");
-        }
-        this.frequency = frequency;
+        setFrequency(frequency);
     }
 
     public double getFrequency() {
@@ -22,6 +19,9 @@ public class SourceAC extends Source {
     }
 
     public void setFrequency(double frequency) {
+        if(frequency <= 0){
+            throw new IllegalArgumentException("Frequency cannot be negative or 0");
+        }
         this.frequency = frequency;
     }
 

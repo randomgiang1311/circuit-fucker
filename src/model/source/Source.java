@@ -9,7 +9,7 @@ public abstract class Source {
     }
 
     public Source(double voltage){
-        this.voltage = voltage;
+        setVoltage(voltage);
     }
 
     public double getVoltage(){

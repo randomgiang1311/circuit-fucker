@@ -4,7 +4,7 @@ import model.components.*;
 import model.source.*;
 import model.Complex;
 
-public class ParallelCircuit extends Circuit implements CalculateVolt, CalculateCurrInt, CalculateEquResistance {
+public class ParallelCircuit extends Circuit implements CalculateVolt, CalculateElectricCurrent, CalculateEquResistance {
 
     public ParallelCircuit(double voltage) {
         super(voltage);
@@ -41,7 +41,7 @@ public class ParallelCircuit extends Circuit implements CalculateVolt, Calculate
     }
 
     @Override
-    public void CurrInt() {
+    public void CalElectricCurrent() {
         Complex volt = new Complex(this.source.getVoltage(),0);
         Complex temp;
         for (int i=0;i<this.componentCount;i++) {
@@ -62,10 +62,35 @@ public class ParallelCircuit extends Circuit implements CalculateVolt, Calculate
     }
 
     @Override
-    public void calculate() {
+    public CalculationResult calculate() {
+
+        if(this.componentCount == 0) return null;
+
         this.Volt();
-        this.EquResistance();
-        this.CurrInt();
+        Complex equResistance = this.EquResistance();
+        String equResistanceString = equResistance.toString();
+        this.CalElectricCurrent();
+
+        String[] valueI = convert(data, componentCount, 'I');
+        String[] valueU = convert(data, componentCount, 'U');
+        String[] valueR = convert(data, componentCount, 'R');
+
+        String[] componentNames = convert(components, componentCount);
+        String[] errorComponentNames = convert(errorComponents, errorComponentCount);
+
+        CalculationResult result = new CalculationResult(
+                isShort,
+                errorComponentCount,
+                componentCount,
+                errorComponentNames,
+                componentNames,
+                valueU,
+                valueI,
+                valueR,
+                equResistanceString
+        );
+
+        return result;
     }
 
     @Override

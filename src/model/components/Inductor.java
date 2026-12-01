@@ -5,10 +5,7 @@ public class Inductor extends Component{
     private double inductance;
 
     public Inductor(double inductance) {
-        if (inductance < 0) {
-            throw new IllegalArgumentException("Inductance cannot be negative");
-        }
-        this.inductance = inductance;
+        setInductance(inductance);
     }
 
     public double getInductance() {
@@ -16,7 +13,7 @@ public class Inductor extends Component{
     }
 
     public void setInductance(double inductance) {
-        if (inductance < 0) {
+        if (inductance <= 0) {
             throw new IllegalArgumentException("Inductance cannot be negative");
         }
         this.inductance = inductance;

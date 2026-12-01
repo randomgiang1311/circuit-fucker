@@ -2,21 +2,21 @@ package model.circuit;
 
 import model.Complex;
 
-public class ElementData {
+public class ComponentData {
 
     private String name;
     private Complex u;
     private Complex i;
     private Complex r;
 
-    public ElementData(String name){
+    public ComponentData(String name){
         this.name = name;
         this.u = null;
         this.i = null;
         this.r = null;
     }
 
-    public ElementData(String name, Complex U, Complex I, Complex R) {
+    public ComponentData(String name, Complex U, Complex I, Complex R) {
         this.name = name;
         this.u = U;
         this.i = I;

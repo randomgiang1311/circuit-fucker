@@ -8,9 +8,9 @@ import model.source.*;
 
 public class CircuitController {
 
-    public static final int MAX_ELEMENT = 5;
-    public static final int BASE_VOLTAGE = 12;
-    public static final int BASE_FREQUENCY = 100;
+    private static final int MAX_ELEMENT = 5;
+    private static final double BASE_VOLTAGE = 12;
+    private static final double BASE_FREQUENCY = 100;
 
     private Circuit circuit = new SerialCircuit(BASE_VOLTAGE);    //Default source
 
@@ -28,12 +28,30 @@ public class CircuitController {
         }
     }
 
-    public void setDCVoltage(double voltage){
-        circuit.setSource(new SourceDC(voltage));
+    public boolean setSourceVoltage(double voltage){
+        try{
+            circuit.getSource().setVoltage(voltage);
+            return true;
+        }
+        catch(IllegalArgumentException e){
+            return false;
+        }
     }
 
-    public void setACVoltage(double voltage, double frequency){
-        circuit.setSource(new SourceAC(voltage,frequency));
+    public boolean setSourceFrequency(double frequency){
+        if(circuit.getSource() instanceof SourceAC){
+
+            try{
+                ((SourceAC) circuit.getSource()).setFrequency(frequency);
+                return true;
+            }
+            catch(IllegalArgumentException e){
+                return false;
+            }
+
+        }
+
+        return false;
     }
 
     public void setSerial(){
@@ -49,32 +67,29 @@ public class CircuitController {
     }
 
     public String addComponent(String type, double value){
-        if(circuit.canAddElement()){
-            Component c = null;
-            switch(type){
+        if(!circuit.canAddComponent()) return null;
 
-                case "R":
-                    c = circuit.addResistor(value);
-                    break;
-                case "I":
-                    c = circuit.addInductor(value);
-                    break;
-                case "C":
-                    c = circuit.addCapacitor(value);
-                    break;
-
-            }
-
-            if(c != null) {
-                String componentName = c.getName();
-                return componentName;
-            }
+        try {
+            Component c = switch (type) {
+                case "R" -> circuit.addResistor(value);
+                case "C" -> circuit.addCapacitor(value);
+                case "L" -> circuit.addInductor(value);
+                default  -> null;
+            };
+            if(c!=null) return c.getName();
+            else return null;
+        } catch (IllegalArgumentException e) {
+            return null;
         }
-        return null;
     }
 
     public boolean updateComponentValue(String name, double newValue){
-        return circuit.updateComponentValue(name, newValue);
+        try{
+            return circuit.updateComponentValue(name, newValue);
+        }
+        catch (IllegalArgumentException e){
+            return false;
+        }
     }
 
     public boolean removeComponent(String name){

@@ -4,7 +4,7 @@ import model.components.*;
 import model.source.*;
 import model.Complex;
 
-public class SerialCircuit extends Circuit implements CalculateVolt, CalculateCurrInt, CalculateEquResistance {
+public class SerialCircuit extends Circuit implements CalculateVolt, CalculateElectricCurrent, CalculateEquResistance {
 
     //DC
     public SerialCircuit(double voltage) {
@@ -36,7 +36,7 @@ public class SerialCircuit extends Circuit implements CalculateVolt, CalculateCu
             }
         }
         else {
-            this.CurrInt();
+            this.CalElectricCurrent();
             for (int i=0;i<this.componentCount;i++) {
                 m = this.data[i].getR();
                 n = this.data[i].getI();
@@ -57,7 +57,7 @@ public class SerialCircuit extends Circuit implements CalculateVolt, CalculateCu
     }
 
     @Override
-    public void CurrInt() {
+    public void CalElectricCurrent() {
         Complex volt = new Complex(this.source.getVoltage(),0);
         Complex temp = this.EquResistance();
         if ((this.source) instanceof SourceDC && this.capacitor_num != 0) {
@@ -73,10 +73,35 @@ public class SerialCircuit extends Circuit implements CalculateVolt, CalculateCu
     }
 
     @Override
-    public void calculate(){
+    public CalculationResult calculate() {
+
+        if(this.componentCount == 0) return null;
+
         this.Volt();
-        this.EquResistance();
-        this.CurrInt();
+        Complex equResistance = this.EquResistance();
+        String equResistanceString = equResistance.toString();
+        this.CalElectricCurrent();
+
+        String[] valueI = convert(data, componentCount, 'I');
+        String[] valueU = convert(data, componentCount, 'U');
+        String[] valueR = convert(data, componentCount, 'R');
+
+        String[] componentNames = convert(components, componentCount);
+        String[] errorComponentNames = convert(errorComponents, errorComponentCount);
+
+        CalculationResult result = new CalculationResult(
+                isShort,
+                errorComponentCount,
+                componentCount,
+                errorComponentNames,
+                componentNames,
+                valueU,
+                valueI,
+                valueR,
+                equResistanceString
+        );
+
+        return result;
     }
 
     @Override
@@ -87,5 +112,7 @@ public class SerialCircuit extends Circuit implements CalculateVolt, CalculateCu
         }
 
     }
+
+
 
 }
