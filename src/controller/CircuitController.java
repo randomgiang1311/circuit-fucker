@@ -14,7 +14,13 @@ public class CircuitController {
 
     private Circuit circuit = new SerialCircuit(BASE_VOLTAGE);    //Default source
 
-    public CircuitController() {}
+    private static final CircuitController INSTANCE = new CircuitController();
+
+    private CircuitController() {}
+
+    public static CircuitController getInstance() {
+        return INSTANCE;
+    }
 
     public void changeSourceAC(){
         if(circuit.getSource() instanceof SourceDC){
